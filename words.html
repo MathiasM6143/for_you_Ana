@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Word Games 🔤</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+    <h1>🔤 Word Games</h1>
+
+    <p class="subtitle">
+        Pick a game!
+    </p>
+
+
+    <!-- GAME SELECTOR -->
+
+    <div class="word-game-menu">
+
+        <button onclick="showGame('wordle')">
+            🟩 Wordle
+        </button>
+
+        <button onclick="showGame('scramble')">
+            🔤 Letter Scramble
+        </button>
+
+    </div>
+
+
+    <!-- =========================
+         WORDLE
+    ========================== -->
+
+    <div id="wordle-game" class="word-game">
+
+        <h2>🟩 Wordle</h2>
+
+        <p>
+            Guess the five-letter word in six tries!
+        </p>
+
+
+        <div id="wordle-board"
+             class="wordle-board">
+        </div>
+
+
+        <div id="wordle-keyboard"
+             class="wordle-keyboard">
+        </div>
+
+
+        <p id="wordle-message"
+           class="game-message">
+        </p>
+
+
+        <button
+            class="game-button"
+            onclick="startWordle()">
+
+            🔄 New Word
+
+        </button>
+
+    </div>
+
+
+    <!-- =========================
+         LETTER SCRAMBLE
+    ========================== -->
+
+    <div id="scramble-game"
+         class="word-game"
+         style="display:none;">
+
+        <h2>🔤 Letter Scramble</h2>
+
+        <p>
+            Make as many words as you can from these letters!
+        </p>
+
+
+        <div id="scramble-timer">
+            ⏱️ 60
+        </div>
+
+
+        <div id="scramble-letters">
+        </div>
+
+
+        <input
+            id="scramble-input"
+            type="text"
+            placeholder="Type a word..."
+            autocomplete="off">
+
+
+        <button
+            class="game-button"
+            onclick="submitScrambleWord()">
+
+            Add Word
+
+        </button>
+
+
+        <p id="scramble-score">
+            Words: 0
+        </p>
+
+
+        <div id="scramble-word-list">
+        </div>
+
+
+        <p id="scramble-message"
+           class="game-message">
+        </p>
+
+
+        <button
+            class="game-button"
+            onclick="startScramble()">
+
+            🔄 New Letters
+
+        </button>
+
+    </div>
+
+
+    <br>
+
+
+    <a href="index.html"
+       class="back-button">
+
+        ← Back
+
+    </a>
+
+</div>
+
+
+<script>
+
+
+/* =====================================================
+   GAME SELECTION
+===================================================== */
+
+
+function showGame(game) {
+
+    document.getElementById("wordle-game").style.display =
+        "none";
+
+    document.getElementById("scramble-game").style.display =
+        "none";
+
+
+    if (game === "wordle") {
+
+        document.getElementById("wordle-game").style.display =
+            "block";
+
+    }
+
+
+    if (game === "scramble") {
+
+        document.getElementById("scramble-game").style.display =
+            "block";
+
+        startScramble();
+
+    }
+
+}
+
+
+/* =====================================================
+   WORDLE
+===================================================== */
+
+
+const wordleWords = [
+
+    "APPLE",
+    "BEACH",
+    "BRAIN",
+    "CLOUD",
+    "DREAM",
+    "FROG",
+    "HEART",
+    "HOUSE",
+    "LIGHT",
+    "MAGIC",
+    "MUSIC",
+    "NIGHT",
+    "OCEAN",
+    "PARTY",
+    "PLANT",
+    "SMILE",
+    "SNAKE",
+    "SPACE",
+    "STARS",
+    "STORM",
+    "SWEET",
+    "TIGER",
+    "WATER",
+    "WORLD",
+    "ZEBRA"
+
+];
+
+
+let wordleAnswer = "";
+
+let wordleRow = 0;
+
+let wordleCurrent = "";
+
+let wordleGameOver = false;
+
+
+function startWordle() {
+
+    wordleAnswer =
+        wordleWords[
+            Math.floor(
+                Math.random() *
+                wordleWords.length
+            )
+        ];
+
+
+    wordleRow = 0;
+
+    wordleCurrent = "";
+
+    wordleGameOver = false;
+
+
+    document.getElementById("wordle-message").textContent =
+        "";
+
+
+    createWordleBoard();
+
+    createKeyboard();
+
+}
+
+
+function createWordleBoard() {
+
+    const board =
+        document.getElementById("wordle-board");
+
+    board.innerHTML = "";
+
+
+    for (let row = 0; row < 6; row++) {
+
+        for (let col = 0; col < 5; col++) {
+
+            const tile =
+                document.createElement("div");
+
+            tile.className =
+                "wordle-tile";
+
+            tile.id =
+                "tile-" +
+                row +
+                "-" +
+                col;
+
+            board.appendChild(tile);
+
+        }
+
+    }
+
+}
+
+
+function createKeyboard() {
+
+    const keyboard =
+        document.getElementById("wordle-keyboard");
+
+    keyboard.innerHTML = "";
+
+
+    const rows = [
+
+        "QWERTYUIOP",
+        "ASDFGHJKL",
+        "ZXCVBNM"
+
+    ];
+
+
+    rows.forEach(row => {
+
+        const keyboardRow =
+            document.createElement("div");
+
+        keyboardRow.className =
+            "keyboard-row";
+
+
+        row.split("").forEach(letter => {
+
+            const button =
+                document.createElement("button");
+
+            button.textContent = letter;
+
+            button.className =
+                "keyboard-key";
+
+            button.onclick = function() {
+
+                addWordleLetter(letter);
+
+            };
+
+            keyboardRow.appendChild(button);
+
+        });
+
+
+        keyboard.appendChild(keyboardRow);
+
+    });
+
+
+    const enter =
+        document.createElement("button");
+
+    enter.textContent = "ENTER";
+
+    enter.className =
+        "keyboard-special";
+
+    enter.onclick = submitWordle;
+
+
+    const backspace =
+        document.createElement("button");
+
+    backspace.textContent = "⌫";
+
+    backspace.className =
+        "keyboard-special";
+
+    backspace.onclick = deleteWordleLetter;
+
+
+    const lastRow =
+        document.createElement("div");
+
+    lastRow.className =
+        "keyboard-row";
+
+
+    lastRow.appendChild(enter);
+
+    lastRow.appendChild(backspace);
+
+    keyboard.appendChild(lastRow);
+
+}
+
+
+function addWordleLetter(letter) {
+
+    if (wordleGameOver) return;
+
+    if (wordleCurrent.length >= 5) return;
+
+
+    wordleCurrent += letter;
+
+    updateWordleTiles();
+
+}
+
+
+function deleteWordleLetter() {
+
+    if (wordleGameOver) return;
+
+    wordleCurrent =
+        wordleCurrent.slice(0, -1);
+
+    updateWordleTiles();
+
+}
+
+
+function updateWordleTiles() {
+
+    for (let col = 0; col < 5; col++) {
+
+        const tile =
+            document.getElementById(
+                "tile-" +
+                wordleRow +
+                "-" +
+                col
+            );
+
+
+        tile.textContent =
+            wordleCurrent[col] || "";
+
+    }
+
+}
+
+
+function submitWordle() {
+
+    if (wordleGameOver) return;
+
+
+    if (wordleCurrent.length !== 5) {
+
+        document.getElementById("wordle-message").textContent =
+            "You need 5 letters!";
+
+        return;
+
+    }
+
+
+    const guess =
+        wordleCurrent;
+
+
+    for (let i = 0; i < 5; i++) {
+
+        const tile =
+            document.getElementById(
+                "tile-" +
+                wordleRow +
+                "-" +
+                i
+            );
+
+
+        if (guess[i] === wordleAnswer[i]) {
+
+            tile.classList.add("correct");
+
+        }
+
+        else if (
+            wordleAnswer.includes(guess[i])
+        ) {
+
+            tile.classList.add("present");
+
+        }
+
+        else {
+
+            tile.classList.add("absent");
+
+        }
+
+    }
+
+
+    if (guess === wordleAnswer) {
+
+        wordleGameOver = true;
+
+        document.getElementById("wordle-message").textContent =
+            "🎉 You got it!";
+
+        return;
+
+    }
+
+
+    wordleRow++;
+
+    wordleCurrent = "";
+
+
+    if (wordleRow >= 6) {
+
+        wordleGameOver = true;
+
+        document.getElementById("wordle-message").textContent =
+            "The word was " +
+            wordleAnswer +
+            "!";
+
+    }
+
+}
+
+
+/* =====================================================
+   LETTER SCRAMBLE
+===================================================== */
+
+
+const scrambleSets = [
+
+    "AERSTLN",
+
+    "EILNORT",
+
+    "AEINRST",
+
+    "ADEILNR",
+
+    "ACELMOT",
+
+    "AEGNRST",
+
+    "AEILPRS",
+
+    "CEILNOR"
+
+];
+
+
+let scrambleLetters = "";
+
+let scrambleWords = [];
+
+let scrambleTime = 60;
+
+let scrambleTimer = null;
+
+
+function startScramble() {
+
+    clearInterval(scrambleTimer);
+
+
+    scrambleLetters =
+        scrambleSets[
+            Math.floor(
+                Math.random() *
+                scrambleSets.length
+            )
+        ];
+
+
+    scrambleWords = [];
+
+    scrambleTime = 60;
+
+
+    document.getElementById(
+        "scramble-letters"
+    ).textContent =
+        scrambleLetters;
+
+
+    document.getElementById(
+        "scramble-score"
+    ).textContent =
+        "Words: 0";
+
+
+    document.getElementById(
+        "scramble-word-list"
+    ).innerHTML =
+        "";
+
+
+    document.getElementById(
+        "scramble-message"
+    ).textContent =
+        "";
+
+
+    document.getElementById(
+        "scramble-input"
+    ).value =
+        "";
+
+
+    scrambleTimer =
+        setInterval(function() {
+
+            scrambleTime--;
+
+            document.getElementById(
+                "scramble-timer"
+            ).textContent =
+                "⏱️ " +
+                scrambleTime;
+
+
+            if (scrambleTime <= 0) {
+
+                clearInterval(scrambleTimer);
+
+                document.getElementById(
+                    "scramble-message"
+                ).textContent =
+                    "⏰ Time's up!";
+
+            }
+
+        }, 1000);
+
+}
+
+
+function submitScrambleWord() {
+
+    if (scrambleTime <= 0) return;
+
+
+    const input =
+        document.getElementById(
+            "scramble-input"
+        );
+
+
+    const word =
+        input.value
+            .trim()
+            .toUpperCase();
+
+
+    input.value = "";
+
+
+    if (word.length < 3) {
+
+        document.getElementById(
+            "scramble-message"
+        ).textContent =
+            "Words must be at least 3 letters.";
+
+        return;
+
+    }
+
+
+    if (scrambleWords.includes(word)) {
+
+        document.getElementById(
+            "scramble-message"
+        ).textContent =
+            "You already used that word!";
+
+        return;
+
+    }
+
+
+    if (!canMakeWord(word)) {
+
+        document.getElementById(
+            "scramble-message"
+        ).textContent =
+            "You can't make that word from these letters.";
+
+        return;
+
+    }
+
+
+    scrambleWords.push(word);
+
+
+    document.getElementById(
+        "scramble-score"
+    ).textContent =
+        "Words: " +
+        scrambleWords.length;
+
+
+    const wordElement =
+        document.createElement("span");
+
+    wordElement.textContent =
+        word + " ";
+
+
+    document.getElementById(
+        "scramble-word-list"
+    ).appendChild(wordElement);
+
+
+    document.getElementById(
+        "scramble-message"
+    ).textContent =
+        "Nice! 🔥";
+
+}
+
+
+function canMakeWord(word) {
+
+    const available =
+        scrambleLetters.split("");
+
+
+    for (let letter of word) {
+
+        const index =
+            available.indexOf(letter);
+
+
+        if (index === -1) {
+
+            return false;
+
+        }
+
+
+        available.splice(index, 1);
+
+    }
+
+
+    return true;
+
+}
+
+
+/* =====================================================
+   START WORDLE
+===================================================== */
+
+
+startWordle();
+
+</script>
+
+
+</body>
+
+</html>
+
+    "CEILNOR"
+];
+let scrambleLetters = "";
+let scrambleWords = [];
+let scrambleTime = 60;
+let scrambleTimer = null;
+function startScramble() {
+	clearInterval(scrambleTimer);
+	scrambleLetters = scrambleSets[Math.floor(Math.random() * scrambleSets.length)];
+	scrambleWords = [];
+	scramble Time = 60;
+	document.getElementById("scramble-letters").textContent = scrambleLetters;
+	document.getElementById("scramble-score").textContent = "Words: 0";
+	document.getElementById("scramble-word-list").innerHTML = "";
+	document.getElementById("scramble-message").textContent = "";
+	document.getElementById("scramble-input").value = "";
+	scrambleTimer = setInterval(function() {
+		scrambleTime--;
+		document.getElementById("scramble-timer").textContent = " " + scrambleTime;
+		if (scrambleTime <= 0) {
+			clearInterval(scrambleTimer);
+			document.getElementById("scramble-message").textContent = "Time's Up";
+		}
+	}, 1000);
+}
+function submitScrambleWord() {
+	if (scrambleTime<=0) return;
+	const input = document.getElementById("scramble-input");
+	const word = input.value.trim().toUpperCase();
+	input.value = "";
+	if (word.length < 3) {
+		document.getElementById("scramble-message").textContent = "Words must be at lesat 3 letters.";
+		return;
+	}
+	if (scrambleWords.includes(word)) {
+		document.getElementById("scramble-message").textContent = "You already used that word!";
+		return;
+	}
+	if (!canMakeWord(word)) {
+		document.getElementById("scramble-message").textContent = "You can't make that word from these letters.";
+		return;
+	}
+	scrambleWords.push(word);
+	document.getElementById("scramble-score").textContent = "Words: " + scrambleWords.length;
+	const wordElement = document.getElementById("span");
+	wordElement.textContent = word + " ";
+	document.getElementById("scramble-word-list").appendChild(wordElement);
+	document.getElementById("scramble-message").textContent = "Nice!";
+}
+function canMakeWord(word) {
+	const available = scrambleLetters.split("");
+	for (let letter of word) {
+		const index = available.indexOf(letter);
+		if (index === -1) {
+			return false;
+		}
+		available.splice(index, 1);
+	}
+	return true;
+}
+startWordle();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+

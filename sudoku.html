@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Sudoku</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+
+<body>
+
+<div class="container sudoku-container">
+
+    <h1>Sudoku</h1>
+
+    <p class="subtitle">
+        Choose a difficulty to play
+    </p>
+
+
+    <!-- DIFFICULTY -->
+
+    <div class="sudoku-difficulty">
+
+        <button onclick="startGame('easy')">
+            Easy
+        </button>
+
+        <button onclick="startGame('medium')">
+            Medium
+        </button>
+
+        <button onclick="startGame('hard')">
+            Hard
+        </button>
+
+    </div>
+
+    <div class="sudoku-info">
+
+        <div>
+            ⏱️ <span id="timer">00:00</span>
+        </div>
+
+        <div>
+            ❤️ <span id="lives">3</span>
+        </div>
+
+    </div>
+
+    <div id="sudoku-board"
+         class="sudoku-board">
+    </div>
+
+    <div class="number-buttons">
+
+        <button onclick="selectNumber(1)">1</button>
+        <button onclick="selectNumber(2)">2</button>
+        <button onclick="selectNumber(3)">3</button>
+        <button onclick="selectNumber(4)">4</button>
+        <button onclick="selectNumber(5)">5</button>
+        <button onclick="selectNumber(6)">6</button>
+        <button onclick="selectNumber(7)">7</button>
+        <button onclick="selectNumber(8)">8</button>
+        <button onclick="selectNumber(9)">9</button>
+
+    </div>
+
+    <div class="sudoku-controls">
+
+        <button onclick="eraseNumber()">
+            🧹 Erase
+        </button>
+
+        <button onclick="giveHint()">
+            💡 Hint
+        </button>
+
+        <button onclick="checkCompletion()">
+            ✓ Check
+        </button>
+
+    </div>
+
+
+    <p id="message"></p>
+
+
+    <button
+        id="new-game-button"
+        onclick="startGame(currentDifficulty)">
+
+        🔄 New Puzzle
+
+    </button>
+
+
+    <br>
+
+
+    <a href="index.html"
+       class="back-button">
+
+        ← Back
+
+    </a>
+
+</div>
+
+
+<script>
+
+const puzzles = {
+
+    easy: [
+
+        [
+            [2,9,6,5,0,0,0,0,0],
+            [7,0,0,0,0,2,0,5,9],
+            [0,4,0,0,8,3,7,0,0],
+            [3,0,0,0,1,0,4,9,0],
+            [6,0,0,8,0,4,0,0,3],
+            [0,7,2,0,9,0,0,0,1],
+            [0,0,1,7,4,0,0,6,0],
+            [5,2,0,1,0,0,0,0,8],
+            [0,0,0,0,0,9,3,1,7]
+        ],
+
+        [
+            [1,0,0,5,0,7,0,0,9],
+            [0,0,6,8,2,4,5,0,0],
+            [0,0,0,9,0,1,0,0,0],
+            [2,0,1,0,0,0,3,0,6],
+            [3,0,0,0,0,0,0,0,5],
+            [0,8,0,0,0,0,0,1,0],
+            [0,0,0,0,0,0,0,0,0],
+            [8,0,4,0,0,0,1,0,2],
+            [5,0,0,2,1,6,0,0,7]
+        ]
+
+    ],
+
+
+    medium: [
+
+        [
+            [0,7,2,9,6,0,0,4,0],
+            [0,3,5,0,0,7,1,2,0],
+            [0,0,0,2,0,0,0,0,0],
+            [0,0,0,8,3,0,0,1,0],
+            [4,0,0,0,0,0,0,0,8],
+            [0,8,0,0,7,4,0,0,0],
+            [0,0,0,0,0,6,0,0,0],
+            [0,2,1,7,0,0,3,6,0],
+            [0,6,0,0,1,9,2,8,0]
+        ],
+
+        [
+            [0,0,3,0,0,0,0,0,8],
+            [0,1,4,0,9,0,0,7,0],
+            [0,0,0,7,3,0,0,0,0],
+            [8,0,7,0,0,4,0,0,6],
+            [6,3,0,0,0,0,0,0,1],
+            [0,0,0,0,0,0,0,8,0],
+            [1,0,0,9,0,6,0,0,4],
+            [4,0,0,0,2,0,0,0,5],
+            [0,0,2,8,0,0,0,1,0]
+        ]
+
+    ],
+
+
+    hard: [
+
+        [
+            [3,0,7,0,0,0,0,2,9],
+            [5,4,0,0,0,2,0,8,0],
+            [0,0,6,0,0,0,4,0,5],
+            [0,9,0,8,0,3,0,0,0],
+            [0,0,0,0,0,0,0,0,0],
+            [0,0,0,1,0,5,0,4,0],
+            [7,0,5,0,0,0,8,0,0],
+            [0,3,0,7,0,0,0,5,1],
+            [8,2,0,0,0,0,9,0,7]
+        ],
+
+        [
+            [0,0,1,0,3,8,4,5,0],
+            [0,0,0,9,0,4,1,6,0],
+            [0,0,0,0,0,0,3,0,2],
+            [0,1,0,0,0,0,0,0,6],
+            [0,0,0,2,8,1,0,0,0],
+            [9,0,0,0,0,0,0,1,0],
+            [1,0,4,0,0,0,0,0,0],
+            [0,9,5,4,0,7,0,0,0],
+            [0,8,6,3,9,0,2,0,0]
+        ]
+
+    ]
+
+};
+
+
+/* =====================================================
+   VARIABLES
+===================================================== */
+
+
+let board = [];
+
+let solution = null;
+
+let selectedCell = null;
+
+let currentDifficulty = "easy";
+
+let lives = 3;
+
+let seconds = 0;
+
+let timerInterval = null;
+
+let gameOver = false;
+
+
+/* =====================================================
+   START GAME
+===================================================== */
+
+
+function startGame(difficulty) {
+
+    currentDifficulty = difficulty;
+
+    const list = puzzles[difficulty];
+
+    const randomPuzzle =
+        list[Math.floor(Math.random() * list.length)];
+
+    board =
+        randomPuzzle.map(row => [...row]);
+
+
+    solution =
+        solveSudoku(
+            randomPuzzle.map(row => [...row])
+        );
+
+
+    lives = 3;
+
+    seconds = 0;
+
+    gameOver = false;
+
+    selectedCell = null;
+
+
+    document.getElementById("lives").textContent = lives;
+
+    document.getElementById("message").textContent = "";
+
+    document.getElementById("new-game-button").style.display = "none";
+
+
+    startTimer();
+
+    createBoard();
+
+}
+
+
+/* =====================================================
+   TIMER
+===================================================== */
+
+
+function startTimer() {
+
+    clearInterval(timerInterval);
+
+    timerInterval = setInterval(function() {
+
+        if (gameOver) return;
+
+        seconds++;
+
+        const minutes =
+            Math.floor(seconds / 60);
+
+        const remainingSeconds =
+            seconds % 60;
+
+        document.getElementById("timer").textContent =
+
+            String(minutes).padStart(2, "0")
+            + ":" +
+            String(remainingSeconds).padStart(2, "0");
+
+    }, 1000);
+
+}
+
+
+/* =====================================================
+   CREATE BOARD
+===================================================== */
+
+
+function createBoard() {
+
+    const boardElement =
+        document.getElementById("sudoku-board");
+
+    boardElement.innerHTML = "";
+
+
+    for (let row = 0; row < 9; row++) {
+
+        for (let col = 0; col < 9; col++) {
+
+            const cell =
+                document.createElement("button");
+
+
+            cell.className = "sudoku-cell";
+
+
+            cell.dataset.row = row;
+
+            cell.dataset.col = col;
+
+
+            if (board[row][col] !== 0) {
+
+                cell.textContent =
+                    board[row][col];
+
+                cell.classList.add("fixed");
+
+            }
+
+
+            cell.onclick = function() {
+
+                if (gameOver) return;
+
+                selectCell(row, col, cell);
+
+            };
+
+
+            boardElement.appendChild(cell);
+
+        }
+
+    }
+
+}
+
+
+/* =====================================================
+   SELECT CELL
+===================================================== */
+
+
+function selectCell(row, col, element) {
+
+    if (element.classList.contains("fixed")) {
+
+        selectedCell = null;
+
+        return;
+
+    }
+
+
+    selectedCell = {
+
+        row: row,
+
+        col: col,
+
+        element: element
+
+    };
+
+
+    highlightCells(row, col);
+
+}
+
+
+/* =====================================================
+   HIGHLIGHT ROW / COLUMN / BOX
+===================================================== */
+
+
+function highlightCells(row, col) {
+
+    const cells =
+        document.querySelectorAll(".sudoku-cell");
+
+
+    cells.forEach(cell => {
+
+        cell.classList.remove(
+            "selected",
+            "related",
+            "same-number"
+        );
+
+
+        const r =
+            Number(cell.dataset.row);
+
+        const c =
+            Number(cell.dataset.col);
+
+
+        if (r === row && c === col) {
+
+            cell.classList.add("selected");
+
+        }
+
+
+        if (
+            r === row ||
+            c === col ||
+            (
+                Math.floor(r / 3)
+                === Math.floor(row / 3)
+                &&
+                Math.floor(c / 3)
+                === Math.floor(col / 3)
+            )
+        ) {
+
+            cell.classList.add("related");
+
+        }
+
+
+        if (
+            board[row][col] !== 0 &&
+            board[r][c] === board[row][col]
+        ) {
+
+            cell.classList.add("same-number");
+
+        }
+
+    });
+
+}
+
+
+/* =====================================================
+   ENTER NUMBER
+===================================================== */
+
+
+function selectNumber(number) {
+
+    if (!selectedCell || gameOver) return;
+
+
+    const row =
+        selectedCell.row;
+
+    const col =
+        selectedCell.col;
+
+
+    if (number === solution[row][col]) {
+
+        board[row][col] = number;
+
+        selectedCell.element.textContent = number;
+
+
+        highlightCells(row, col);
+
+
+        checkCompletion();
+
+    }
+
+    else {
+
+        lives--;
+
+        document.getElementById("lives").textContent = lives;
+
+
+        selectedCell.element.classList.add("wrong");
+
+
+        setTimeout(() => {
+
+            selectedCell.element.classList.remove("wrong");
+
+        }, 500);
+
+
+        if (lives <= 0) {
+
+            endGame(false);
+
+        }
+
+        else {
+
+            document.getElementById("message").textContent =
+                "❌ Nope! Try again.";
+
+        }
+
+    }
+
+}
+
+
+/* =====================================================
+   ERASE
+===================================================== */
+
+
+function eraseNumber() {
+
+    if (!selectedCell || gameOver) return;
+
+
+    const row =
+        selectedCell.row;
+
+    const col =
+        selectedCell.col;
+
+
+    board[row][col] = 0;
+
+    selectedCell.element.textContent = "";
+
+
+    highlightCells(row, col);
+
+}
+
+
+/* =====================================================
+   HINT
+===================================================== */
+
+
+function giveHint() {
+
+    if (!selectedCell || gameOver) return;
+
+
+    const row =
+        selectedCell.row;
+
+    const col =
+        selectedCell.col;
+
+
+    board[row][col] =
+        solution[row][col];
+
+
+    selectedCell.element.textContent =
+        solution[row][col];
+
+
+    selectedCell.element.classList.add("hint");
+
+
+    highlightCells(row, col);
+
+
+    checkCompletion();
+
+}
+
+
+/* =====================================================
+   CHECK COMPLETION
+===================================================== */
+
+
+function checkCompletion() {
+
+    if (!solution || gameOver) return;
+
+
+    for (let row = 0; row < 9; row++) {
+
+        for (let col = 0; col < 9; col++) {
+
+            if (
+                board[row][col]
+                !== solution[row][col]
+            ) {
+
+                return;
+
+            }
+
+        }
+
+    }
+
+
+    endGame(true);
+
+}
+
+
+/* =====================================================
+   END GAME
+===================================================== */
+
+
+function endGame(won) {
+
+    gameOver = true;
+
+    clearInterval(timerInterval);
+
+
+    if (won) {
+
+        document.getElementById("message").innerHTML =
+
+            "🎉 YOU DID IT! 🎉<br>" +
+            "You solved the Sudoku in " +
+            document.getElementById("timer").textContent +
+            "!";
+
+    }
+
+    else {
+
+        document.getElementById("message").innerHTML =
+
+            "💔 Out of lives!<br>" +
+            "Try another puzzle!";
+
+    }
+
+
+    document.getElementById("new-game-button").style.display =
+        "inline-block";
+
+}
+
+
+/* =====================================================
+   SUDOKU SOLVER
+===================================================== */
+
+
+function solveSudoku(grid) {
+
+    for (let row = 0; row < 9; row++) {
+
+        for (let col = 0; col < 9; col++) {
+
+            if (grid[row][col] === 0) {
+
+                for (let number = 1; number <= 9; number++) {
+
+                    if (
+                        isValid(
+                            grid,
+                            row,
+                            col,
+                            number
+                        )
+                    ) {
+
+                        grid[row][col] = number;
+
+
+                        if (solveSudoku(grid)) {
+
+                            return grid;
+
+                        }
+
+
+                        grid[row][col] = 0;
+
+                    }
+
+                }
+
+                return null;
+
+            }
+
+        }
+
+    }
+
+
+    return grid;
+
+}
+
+
+/* =====================================================
+   VALIDATE NUMBER
+===================================================== */
+
+
+function isValid(grid, row, col, number) {
+
+    for (let i = 0; i < 9; i++) {
+
+        if (grid[row][i] === number) {
+
+            return false;
+
+        }
+
+
+        if (grid[i][col] === number) {
+
+            return false;
+
+        }
+
+    }
+
+
+    const boxRow =
+        Math.floor(row / 3) * 3;
+
+    const boxCol =
+        Math.floor(col / 3) * 3;
+
+
+    for (
+        let r = boxRow;
+        r < boxRow + 3;
+        r++
+    ) {
+
+        for (
+            let c = boxCol;
+            c < boxCol + 3;
+            c++
+        ) {
+
+            if (grid[r][c] === number) {
+
+                return false;
+
+            }
+
+        }
+
+    }
+
+
+    return true;
+
+}
+
+
+</script>
+
+</body>
+
+</html>
+

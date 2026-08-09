@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Movie & TV Recs</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Movie & TV Recs</h1>
+
+        <p class="subtitle">
+            Pick a genre and I'll give you suggestions for what to watch
+        </p>
+
+        <div class="movie-buttons">
+
+            <button onclick="showRecommendation('funny')">
+                Comedy
+            </button>
+
+            <button onclick="showRecommendation('romantic')">
+                RomCom
+            </button>
+
+            <button onclick="showRecommendation('thriller')">
+                Thriller
+            </button>
+
+            <button onclick="showRecommendation('comfort')">
+                Comfort
+            </button>
+
+            <button onclick="showRecommendation('random')">
+                🎲 Surprise Me
+            </button>
+
+        </div>
+
+
+        <div id="recommendations" class="recommendations">
+
+            <p>
+                Choose a category above
+            </p>
+
+        </div>
+
+
+        <a href="index.html" class="back-button">
+            ← Back
+        </a>
+
+    </div>
+
+
+    <script>
+
+        const recommendations = {
+
+            funny: [
+                "Psych (both tv show and movie)",
+                "Seinfeld",
+                "Monk",
+                "Frasier",
+                "how I met your mother",
+		"Scrubs",
+		"The office",
+		"Kim's Convience"
+            ],
+
+            romantic: [
+                "The Map of Longing",
+                "the Notebook"
+            ],
+
+            thriller: [
+                "Burn Notice",
+                "Eureka",
+                "Chuck",
+                "The Gentlemen",
+                "Peaky Blinders",
+		"Sherlock Holmes"
+            ],
+
+            comfort: [
+                "Friends",
+                "New Girl",
+                "Modern Family"
+            ],
+
+            random: [
+                "Interstellar",
+                "The Prestige",
+		"Harry Potter",
+		"Matrix 3"
+            ]
+
+        };
+
+
+        function showRecommendation(category) {
+
+            const movies = recommendations[category];
+
+            const randomIndex =
+                Math.floor(Math.random() * movies.length);
+
+            const movie = movies[randomIndex];
+
+            document.getElementById("recommendations").innerHTML =
+                "<h2>You should watch...</h2>" +
+                "<div class='movie-title'>" +
+                movie +
+                "</div>" +
+                "<button class='again-button' onclick=\"showRecommendation('" +
+                category +
+                "')\">" +
+                " Give me another" +
+                "</button>";
+
+        }
+
+    </script>
+
+</body>
+
+</html>
